@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cuentas Claras</title>
+<meta name="claude:search" content="Portal de finanzas personales con una cartera de inversiones donde se cargan las compras y los precios para ver ganancias y pérdidas totales y del día. Incluye calculadoras de interés compuesto, inflación, rentabilidad y préstamos, un diario de operaciones y una calculadora de riesgo para traders, noticias del mercado y una sección de educación financiera. También se lo podría llamar simulador financiero o tracker de inversiones.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F2F4F0;--surface:#FFFFFF;--ink:#14233B;--muted:#5B6878;--line:#D9DED6;--gain:#17724F;--loss:#B3402E;--accent:#14233B;--accent-ink:#FFFFFF;--soft:#E7EBE4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101A28;--surface:#17243A;--ink:#E8EDF3;--muted:#9AA8BA;--line:#2A3A52;--gain:#4FC796;--loss:#F08A78;--accent:#E8EDF3;--accent-ink:#101A28;--soft:#1D2D46;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101A28;--surface:#17243A;--ink:#E8EDF3;--muted:#9AA8BA;--line:#2A3A52;--gain:#4FC796;--loss:#F08A78;--accent:#E8EDF3;--accent-ink:#101A28;--soft:#1D2D46;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3,.num{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 0 10px;border-bottom:1px solid var(--line)}
+.brand{font:700 1.35rem "Bricolage Grotesque",sans-serif;letter-spacing:-.01em;margin:0}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:500 1rem "Instrument Sans",sans-serif;padding:8px 12px;cursor:pointer}
+nav button[aria-current="true"]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+section{padding:32px 0 48px}
+section[hidden]{display:none}
+h2{font-size:1.6rem;margin:0 0 6px;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 24px;max-width:60ch}
+.hero-num{font-size:clamp(2.4rem,9vw,4.4rem);font-weight:700;line-height:1;letter-spacing:-.03em;margin:4px 0 6px}
+.small{color:var(--muted);font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:22px 0 30px;border-top:1px solid var(--line)}
+.stats div{padding:14px 16px 14px 0}
+.stats b{display:block;font:700 1.45rem "Bricolage Grotesque",sans-serif}
+.gain{color:var(--gain)}.loss{color:var(--loss)}
+.add{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end;background:var(--soft);padding:16px;border-radius:10px;margin-bottom:22px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--muted);font-weight:500}
+input,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%;min-width:0}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:10px 14px;font:600 1rem "Instrument Sans",sans-serif;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:.95rem}
+th{text-align:right;font-weight:500;color:var(--muted);padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{text-align:right;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;font-weight:600}
+td input{width:104px;text-align:right;padding:6px 8px}
+.x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1.1rem;padding:4px 8px}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:10px;text-align:center;color:var(--muted)}
+.empty p{margin:0 0 14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.seg button{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 14px;font:500 .95rem "Instrument Sans",sans-serif;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.calc[hidden]{display:none}
+.fields{display:grid;gap:12px}
+.res{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.res p{margin:0 0 12px}
+.res dl{margin:0}
+.res .r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.res .r:first-of-type{border-top:0}
+.res dt{color:var(--muted)}.res dd{margin:0;font-weight:600;text-align:right}
+.res .big{font:700 2rem "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+.bars{display:flex;align-items:flex-end;gap:2px;height:130px;margin-top:14px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bar i{display:block}.bar .a{background:var(--muted)}.bar .g{background:var(--gain)}
+.key{display:flex;gap:16px;font-size:.85rem;color:var(--muted);margin-top:8px}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;background:var(--muted)}
+.key span.g::before{background:var(--gain)}
+details{border-bottom:1px solid var(--line);padding:4px 0;max-width:70ch}
+summary{cursor:pointer;font:600 1.1rem "Bricolage Grotesque",sans-serif;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--muted)}
+details[open] summary::after{content:"−"}
+details p{margin:0 0 14px;color:var(--ink)}
+.ex{background:var(--soft);padding:10px 14px;border-radius:8px;margin:0 0 14px;font-size:.95rem}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--muted);font-size:.88rem}
+.alloc{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin:0 0 28px}.alloc:empty{display:none}.alloc svg{width:200px;height:200px;flex:none;color:var(--ink)}.leg{list-style:none;margin:0;padding:0;display:grid;gap:8px;flex:1;min-width:220px}.leg li{display:flex;align-items:center;gap:8px}.leg i{width:12px;height:12px;border-radius:3px;flex:none}.leg b{margin-left:auto}.leg .small{min-width:110px;text-align:right}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}.chips button{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 14px;font:500 .95rem "Instrument Sans",sans-serif;cursor:pointer}.chips button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.nw{padding:16px 0;border-bottom:1px solid var(--line);max-width:74ch}.nw h3{margin:2px 0 6px;font-size:1.12rem;line-height:1.3}.nw p{margin:0 0 8px}.nw a{color:var(--ink)}.nw .meta{color:var(--muted);font-size:.88rem}
+h3{font-size:1.15rem;margin:30px 0 8px}
+.filt{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:18px}.filt label{width:170px}
+.add.tf{grid-template-columns:repeat(4,1fr)}.add.tf .btn{grid-column:1/-1}
+@media (max-width:760px){.add.tf{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr}.add{grid-template-columns:1fr 1fr}.calc{grid-template-columns:1fr}.add .btn{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="brand">Cuentas Claras</p>
+  <nav aria-label="Secciones">
+    <button data-view="cartera">Mi cartera</button>
+    <button data-view="calculadoras">Calculadoras</button>
+    <button data-view="traders">Traders</button>
+    <button data-view="noticias">Noticias</button>
+    <button data-view="aprender">Aprender</button>
+  </nav>
+</header>
+
+<section id="cartera">
+  <p class="small" id="fecha"></p>
+  <h2>Valor de tu cartera</h2>
+  <div class="hero-num num" id="h-val">$ 0,00</div>
+  <div id="h-day" class="small"></div>
+  <div class="stats">
+    <div><span class="small">Invertido</span><b id="s-inv">$ 0,00</b></div>
+    <div><span class="small">Resultado total</span><b id="s-pl">$ 0,00</b><span class="small" id="s-plp"></span></div>
+    <div><span class="small">Resultado de hoy</span><b id="s-day">$ 0,00</b><span class="small" id="s-dayp"></span></div>
+  </div>
+  <div id="alloc" class="alloc"></div>
+  <form class="add" id="f-add" autocomplete="off">
+    <label>Activo<input id="a-t" required maxlength="20" placeholder="Ej: AAPL"></label>
+    <label>Cantidad<input id="a-q" type="number" step="any" min="0" required></label>
+    <label>Precio de compra<input id="a-p" type="number" step="any" min="0" required></label>
+    <label>Precio actual<input id="a-c" type="number" step="any" min="0" required></label>
+    <label>Cierre de ayer<input id="a-d" type="number" step="any" min="0" placeholder="Opcional"></label>
+    <button class="btn" type="submit">Agregar</button>
+  </form>
+  <div id="tabla"></div>
+  <p class="small">Los precios se cargan a mano: esta página no consulta cotizaciones en vivo. Actualizá el precio actual y el cierre de ayer en la tabla y los resultados se recalculan solos. Tus datos se guardan solo en este navegador.</p>
+</section>
+
+<section id="calculadoras" hidden>
+  <h2>Calculadoras</h2>
+  <p class="lead">Cambiá cualquier número y el resultado se actualiza al instante.</p>
+  <div class="seg" role="group" aria-label="Elegí una calculadora">
+    <button data-calc="ci">Interés compuesto</button>
+    <button data-calc="in">Inflación</button>
+    <button data-calc="re">Rentabilidad</button>
+    <button data-calc="pr">Préstamo</button>
+  </div>
+
+  <div class="calc" id="c-ci">
+    <div class="fields">
+      <label>Capital inicial<input id="ci-cap" type="number" step="any" value="100000"></label>
+      <label>Aporte mensual<input id="ci-ap" type="number" step="any" value="10000"></label>
+      <label>Tasa anual (%)<input id="ci-tasa" type="number" step="any" value="8"></label>
+      <label>Plazo (años)<input id="ci-anios" type="number" step="1" min="1" max="60" value="20"></label>
+    </div>
+    <div class="res" id="o-ci"></div>
+  </div>
+
+  <div class="calc" id="c-in" hidden>
+    <div class="fields">
+      <label>Monto de hoy<input id="in-monto" type="number" step="any" value="100000"></label>
+      <label>Inflación anual (%)<input id="in-infl" type="number" step="any" value="25"></label>
+      <label>Plazo (años)<input id="in-anios" type="number" step="any" min="0" value="5"></label>
+      <label>Tasa de tu inversión (% anual, opcional)<input id="in-tasa" type="number" step="any" value="30"></label>
+    </div>
+    <div class="res" id="o-in"></div>
+  </div>
+
+  <div class="calc" id="c-re" hidden>
+    <div class="fields">
+      <label>Valor inicial<input id="re-i" type="number" step="any" value="100000"></label>
+      <label>Valor final<input id="re-f" type="number" step="any" value="138000"></label>
+      <label>Tiempo transcurrido (años, opcional)<input id="re-a" type="number" step="any" min="0" value="2"></label>
+    </div>
+    <div class="res" id="o-re"></div>
+  </div>
+
+  <div class="calc" id="c-pr" hidden>
+    <div class="fields">
+      <label>Monto del préstamo<input id="pr-m" type="number" step="any" value="1000000"></label>
+      <label>Tasa nominal anual, TNA (%)<input id="pr-t" type="number" step="any" value="60"></label>
+      <label>Cantidad de cuotas (meses)<input id="pr-n" type="number" step="1" min="1" value="24"></label>
+    </div>
+    <div class="res" id="o-pr"></div>
+  </div>
+</section>
+
+<section id="traders" hidden>
+  <h2>Diario de operaciones</h2>
+  <p class="lead">Anotá cada operación cerrada y mirá cuánto ganás, en cuánto tiempo y con qué activos te va mejor.</p>
+  <div class="filt">
+    <label>Desde<input id="t-d1" type="date"></label>
+    <label>Hasta<input id="t-d2" type="date"></label>
+    <button class="btn ghost" id="t-clr" type="button">Ver todo</button>
+  </div>
+  <div class="stats" id="t-stats"></div>
+  <div id="t-curva"></div>
+  <form class="add tf" id="f-tr" autocomplete="off">
+    <label>Activo<input id="t-t" required maxlength="20" placeholder="Ej: BTC"></label>
+    <label>Dirección<select id="t-s"><option value="L">Compra (long)</option><option value="S">Venta (short)</option></select></label>
+    <label>Cantidad<input id="t-q" type="number" step="any" min="0" required></label>
+    <label>Comisiones (opcional)<input id="t-f" type="number" step="any" min="0"></label>
+    <label>Precio de entrada<input id="t-e" type="number" step="any" min="0" required></label>
+    <label>Precio de salida<input id="t-x" type="number" step="any" min="0" required></label>
+    <label>Entrada (fecha y hora)<input id="t-a" type="datetime-local" required></label>
+    <label>Salida (fecha y hora)<input id="t-b" type="datetime-local" required></label>
+    <label style="grid-column:1/-1">Notas (opcional)<input id="t-n" maxlength="200" placeholder="Por qué entraste, qué aprendiste..."></label>
+    <button class="btn" type="submit">Registrar operación</button>
+  </form>
+  <div id="t-tabla"></div>
+  <div id="t-act"></div>
+  <h2 style="margin-top:44px">Calculadora de riesgo</h2>
+  <p class="lead">Antes de entrar, definí cuánto estás dispuesto a perder y calculá qué tamaño de posición te corresponde. Si el stop está debajo de la entrada es una compra; si está arriba, una venta.</p>
+  <div class="calc" id="c-rk">
+    <div class="fields">
+      <label>Capital de la cuenta<input id="rk-c" type="number" step="any" value="1000000"></label>
+      <label>Riesgo por operación (% del capital)<input id="rk-p" type="number" step="any" value="1"></label>
+      <label>Precio de entrada<input id="rk-e" type="number" step="any" value="100"></label>
+      <label>Precio de stop<input id="rk-s" type="number" step="any" value="95"></label>
+      <label>Precio objetivo (opcional)<input id="rk-o" type="number" step="any" value="115"></label>
+    </div>
+    <div class="res" id="o-rk"></div>
+  </div>
+</section>
+
+<section id="noticias" hidden>
+  <h2>Noticias del mercado</h2>
+  <p class="lead">Resumen al lunes 14 de diciembre de 2026, con datos hasta el cierre del viernes 11. Es una selección fija: no se actualiza sola, hay que pedir que se renueve.</p>
+  <div class="chips" id="n-seg" role="group" aria-label="Filtrar noticias">
+    <button data-n="todas" aria-pressed="true">Todas</button>
+    <button data-n="mercado" aria-pressed="false">Mercado</button>
+    <button data-n="empresas" aria-pressed="false">Empresas</button>
+    <button data-n="paises" aria-pressed="false">Países</button>
+  </div>
+  <div id="n-list"></div>
+  <p class="small" style="margin-top:18px">Para seguir el mercado en vivo: <a href="https://finance.yahoo.com" target="_blank" rel="noopener">Yahoo Finance</a>, <a href="https://www.ambito.com/finanzas" target="_blank" rel="noopener">Ámbito</a> y <a href="https://www.cronista.com/finanzas-mercados/" target="_blank" rel="noopener">El Cronista</a>.</p>
+</section>
+
+<section id="aprender" hidden>
+  <h2>Educación financiera</h2>
+  <p class="lead">Ideas básicas, explicadas sin vueltas.</p>
+  <details open><summary>Qué es el interés compuesto</summary>
+    <p>Es ganar intereses sobre los intereses que ya ganaste. En el primer año el interés se calcula sobre tu capital; en el segundo, sobre el capital más lo que ya se acumuló. Por eso el crecimiento se acelera con el tiempo.</p>
+    <p class="ex">Con $100.000 al 10% anual, al cabo de 10 años tenés cerca de $259.000, no $200.000.</p>
+    <p>Lo más valioso es el tiempo: empezar antes, aunque sea con poco, pesa más que invertir mucho más tarde.</p></details>
+  <details><summary>Inflación y poder adquisitivo</summary>
+    <p>La inflación es el aumento general de los precios. Si los precios suben 25% en un año, tus pesos compran menos. Un dinero guardado sin rendimiento pierde valor real aunque el número en la cuenta no cambie.</p></details>
+  <details><summary>Rendimiento nominal y rendimiento real</summary>
+    <p>El rendimiento nominal es lo que te dice el papel: por ejemplo, 30% anual. El real descuenta la inflación: si la inflación fue 25%, tu ganancia real es de apenas un 4% aproximadamente. Siempre conviene mirar el real.</p></details>
+  <details><summary>Diversificar</summary>
+    <p>Repartir el dinero entre distintos activos (acciones, bonos, monedas, plazos fijos) evita que un solo mal resultado arruine todo. No elimina el riesgo, pero lo reparte.</p></details>
+  <details><summary>Riesgo y plazo</summary>
+    <p>Los activos que pueden rendir más suelen variar más de precio en el camino. Si vas a necesitar el dinero pronto, conviene asumir menos variación; si el plazo es largo, podés tolerar más altibajos.</p></details>
+  <details><summary>Fondo de emergencia</summary>
+    <p>Antes de invertir, conviene tener ahorrado entre tres y seis meses de gastos en algo líquido y estable. Así un imprevisto no te obliga a vender inversiones en un mal momento.</p></details>
+  <details><summary>Cómo leer el costo de un préstamo</summary>
+    <p>No mires solo la cuota. Mirá cuánto vas a devolver en total y qué parte son intereses. Una cuota baja con muchos meses puede salir mucho más cara. Fijate también si hay seguros, comisiones o impuestos que se suman a la tasa.</p></details>
+</section>
+
+<footer>Contenido educativo. No es asesoramiento financiero ni una recomendación de inversión.</footer>
+</div>
+
+<script>
+var $=function(s){return document.querySelector(s)};
+var nf=new Intl.NumberFormat("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
+var m=function(n){return "$ "+nf.format(n)};
+var pc=function(n){return (n>0?"+":"")+nf.format(n)+" %"};
+var cl=function(n){return n>0?"gain":n<0?"loss":""};
+var v=function(id){return parseFloat($("#"+id).value)};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+function row(k,val,c){return '<div class="r"><dt>'+k+'</dt><dd class="'+(c||"")+'">'+val+'</dd></div>'}
+function bad(){return '<p class="small">Completá los campos con números para ver el resultado.</p>'}
+
+/* Navegación */
+var views=["cartera","calculadoras","traders","noticias","aprender"];
+function show(name){
+  if(views.indexOf(name)<0)name="cartera";
+  views.forEach(function(x){$("#"+x).hidden=x!==name});
+  document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-current",b.dataset.view===name)});
+}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){location.hash=b.dataset.view}});
+window.addEventListener("hashchange",function(){show(location.hash.slice(1))});
+
+/* Cartera */
+var P=[];
+try{P=JSON.parse(localStorage.getItem("cc-cartera")||"[]")}catch(e){P=[]}
+function save(){try{localStorage.setItem("cc-cartera",JSON.stringify(P))}catch(e){}}
+var COL=["#2E6F9E","#17724F","#C98A1B","#B3402E","#7A5AA6","#3FA7A0","#D1648A","#6B7A8F"];
+function alloc(val){
+  if(!P.length||val<=0)return "";
+  var g={};P.forEach(function(x){var k=x.t.toUpperCase();g[k]=(g[k]||0)+x.q*x.c});
+  var ks=Object.keys(g).sort(function(a,b){return g[b]-g[a]}),C=2*Math.PI*70,cum=0,s='<svg viewBox="0 0 200 200" role="img" aria-label="Cómo se reparte tu cartera"><g transform="rotate(-90 100 100)">',l='<ul class="leg">';
+  ks.forEach(function(k,i){var f=g[k]/val,col=COL[i%COL.length];
+    s+='<circle cx="100" cy="100" r="70" fill="none" stroke="'+col+'" stroke-width="34" stroke-dasharray="'+(f*C)+' '+C+'" stroke-dashoffset="'+(-cum*C)+'"/>';
+    cum+=f;l+='<li><i style="background:'+col+'"></i>'+esc(k)+'<b>'+nf.format(f*100)+' %</b><span class="small">'+m(g[k])+'</span></li>'});
+  s+='</g><text x="100" y="98" text-anchor="middle" font-size="26" font-weight="700" fill="currentColor" font-family="Bricolage Grotesque,sans-serif">'+ks.length+'</text><text x="100" y="118" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">'+(ks.length===1?"activo":"activos")+'</text></svg>';
+  return s+l+'</ul>';
+}
+function renderP(){
+  var inv=0,val=0,day=0,base=0;
+  P.forEach(function(x){inv+=x.q*x.p;val+=x.q*x.c;day+=x.q*(x.c-x.d);base+=x.q*x.d});
+  var pl=val-inv,plp=inv?pl/inv*100:0,dp=base?day/base*100:0;
+  $("#h-val").textContent=m(val);
+  $("#h-day").innerHTML=P.length?'Hoy: <b class="'+cl(day)+'">'+(day>0?"+":"")+m(day)+'</b>':"Agregá tu primera inversión para empezar.";
+  $("#s-inv").textContent=m(inv);
+  $("#s-pl").textContent=(pl>0?"+":"")+m(pl);$("#s-pl").className=cl(pl);
+  $("#s-plp").textContent=P.length?pc(plp):"";
+  $("#s-day").textContent=(day>0?"+":"")+m(day);$("#s-day").className=cl(day);
+  $("#s-dayp").textContent=P.length?pc(dp):"";
+  $("#alloc").innerHTML=alloc(val);
+  if(!P.length){
+    $("#tabla").innerHTML='<div class="empty"><p>Todavía no cargaste inversiones.</p><button class="btn ghost" id="ej">Cargar un ejemplo</button></div>';
+    $("#ej").onclick=function(){P=[{id:1,t:"Acción A",q:10,p:1800,c:1950,d:1930},{id:2,t:"Cedear B",q:25,p:640,c:602,d:610},{id:3,t:"Bono C",q:100,p:95,c:101,d:100.5}];save();renderP()};
+    return;
+  }
+  var h='<div class="scroll"><table><thead><tr><th>Activo</th><th>Cantidad</th><th>Compra</th><th>Precio actual</th><th>Cierre de ayer</th><th>Valor</th><th>Resultado total</th><th>Hoy</th><th></th></tr></thead><tbody>';
+  P.forEach(function(x){
+    var r=x.q*(x.c-x.p),rp=x.p?(x.c/x.p-1)*100:0,d=x.q*(x.c-x.d),dpp=x.d?(x.c/x.d-1)*100:0;
+    h+='<tr><td>'+esc(x.t)+'</td><td>'+nf.format(x.q)+'</td><td>'+m(x.p)+'</td>'
+     +'<td><input type="number" step="any" data-id="'+x.id+'" data-k="c" value="'+x.c+'" aria-label="Precio actual de '+esc(x.t)+'"></td>'
+     +'<td><input type="number" step="any" data-id="'+x.id+'" data-k="d" value="'+x.d+'" aria-label="Cierre de ayer de '+esc(x.t)+'"></td>'
+     +'<td>'+m(x.q*x.c)+'</td>'
+     +'<td class="'+cl(r)+'">'+(r>0?"+":"")+m(r)+' ('+pc(rp)+')</td>'
+     +'<td class="'+cl(d)+'">'+(d>0?"+":"")+m(d)+' ('+pc(dpp)+')</td>'
+     +'<td><button class="x" data-del="'+x.id+'" aria-label="Quitar '+esc(x.t)+'">×</button></td></tr>';
+  });
+  $("#tabla").innerHTML=h+'</tbody></table></div>';
+}
+$("#tabla").addEventListener("change",function(e){
+  var t=e.target;if(!t.dataset.k)return;
+  var val=parseFloat(t.value);if(isNaN(val)||val<0)return renderP();
+  P.forEach(function(x){if(String(x.id)===t.dataset.id)x[t.dataset.k]=val});
+  save();renderP();
+});
+$("#tabla").addEventListener("click",function(e){
+  var id=e.target.dataset&&e.target.dataset.del;if(!id)return;
+  P=P.filter(function(x){return String(x.id)!==id});save();renderP();
+});
+$("#f-add").addEventListener("submit",function(e){
+  e.preventDefault();
+  var c=v("a-c"),d=v("a-d");
+  P.push({id:Date.now(),t:$("#a-t").value.trim(),q:v("a-q"),p:v("a-p"),c:c,d:isNaN(d)?c:d});
+  save();this.reset();renderP();
+});
+$("#fecha").textContent=new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"});
+
+/* Noticias */
+var NW=[
+{c:'mercado',d:'11 de diciembre',f:'AP',t:'Wall Street se estabiliza tras el desplome del jueves',s:'Las acciones recuperaron algo de firmeza gracias a la baja del petróleo y a la calma en las empresas ligadas a los centros de datos de inteligencia artificial. El Brent cayó cerca de 6%, hasta unos US$84,77 el barril, su nivel más bajo en cuatro meses, y las aerolíneas lideraron las subas.',u:'https://cdapress.com/news/2026/dec/11/wall-street-halts-a-global-sell-off-after-oil-prices-drop-and-ai-stocks-stabilize-at-least-for-now/'},
+{c:'mercado',d:'11 de diciembre',f:'IOL',t:'El dólar global, cerca de su máximo en 21 meses',s:'El índice DXY retrocedió 0,5% el viernes, pero se encamina a su séptima semana seguida de alzas, impulsado por la búsqueda de refugio de los inversores.',u:'https://www.invertironline.com/posts/reportes/rdm-noticiasdemercado-11-12-2026'},
+{c:'mercado',d:'10 de diciembre',f:'AP',t:'El S&P 500 cae 2,9% y el Dow pierde unos 1.500 puntos',s:'El golpe llegó con la inflación de noviembre en EE. UU. (3,7% interanual) y el temor a nuevas subas de tasas. También pesaron las dudas sobre el financiamiento de la inversión en inteligencia artificial, y las empresas ligadas a la vivienda fueron de las más golpeadas.',u:'https://www.itv.com/news/2026-12-10/the-sp-500-sinks-29-and-the-dow-drops-1500-in-a-wipeout-on-wall-street-as-inflation-stays-high'},
+{c:'mercado',d:'9 de diciembre',f:'MarketPulse',t:'La Fed sube las tasas y anticipa dos aumentos más en 2027',s:'La Reserva Federal subió 25 puntos básicos y dejó el rango en 4,00–4,25%, con apoyo unánime de sus miembros con voto. El dólar se fortaleció y los mercados cayeron en los días siguientes.',u:'https://marketpulse.com/markets/fed-raises-interest-rates-as-inflation-persists'},
+{c:'empresas',d:'9 de diciembre',f:'Finviz',t:'Broadcom supera lo esperado: sus ventas de chips de IA suben 245%',s:'Los ingresos del trimestre crecieron 97%, hasta US$35.440 millones, y la ganancia ajustada fue de US$3,91 por acción. La empresa subió el dividendo trimestral 11%, a US$0,72, y autorizó recompras de acciones por hasta US$20.000 millones.',u:'https://finviz.com/news/432104/broadcom-shares-rise-as-quarterly-revenue-increases-97-and-ai-chip-demand-supports-above-consensus-guidance'},
+{c:'empresas',d:'9 de diciembre',f:'Journal Arta',t:'Adobe cae tras dar una proyección débil para su próximo año fiscal',s:'Las ventas fueron de US$6.870 millones (+11%), algo por encima de lo previsto, pero la guía para 2027, de entre US$27.900 y US$28.100 millones, quedó por debajo de las expectativas. La acción bajó cerca de 7% y quedó cerca de su mínimo de 52 semanas.',u:'https://journalarta.com/en/2026/12/11/broadcom-ai-chip-revenue-245-percent-adobe-stock/'},
+{c:'empresas',d:'9 de diciembre',f:'StockTwits',t:'Nvidia presenta con retraso su informe trimestral, sin cambios en sus cifras',s:'Fue un alivio parcial para los inversores de IA. Además, Jensen Huang declaró ante el Congreso de EE. UU. y la Justicia estadounidense acusó a un empresario chino de contrabandear a China servidores con chips restringidos de Nvidia.',u:'https://stocktwits.com/news-articles/markets/equity/nvidia-s-10-q-filing-with-no-retrospective-change-strong-broadcom-report-soothed-ai-investors-this-week/cN5858CR9yb'},
+{c:'empresas',d:'7 de diciembre',f:'AP',t:'Tesla se hunde 10,9% tras terminar las conversaciones de fusión con SpaceX',s:'Muchos en Wall Street esperaban un acuerdo entre las dos compañías de Elon Musk. Las acciones de SpaceX bajaron 2,9% el mismo día.',u:'https://www.washingtontimes.com/news/2026/dec/7/market-turmoil-hitting-tech-nasdaq-slides-17-tesla-tumbles-10/'},
+{c:'paises',d:'11 de diciembre',f:'AP',t:'Japón y Corea del Sur sufren fuertes caídas tras el golpe de Wall Street',s:'Los índices bajaron 3,8% en Japón y 5,4% en Corea del Sur, después del desplome del jueves en Estados Unidos.',u:'https://www.etvbharat.com/en/business/wall-street-halts-a-global-sell-off-after-oil-prices-drop-and-ai-stocks-stabilize-at-least-for-now-enn26121200668'},
+{c:'paises',d:'11 de diciembre',f:'Fortune',t:'Estados Unidos: la inflación sigue lejos de la meta de 2%',s:'El IPC de noviembre fue de 3,7% interanual. El índice PCE, la medida que prefiere la Fed, marcó 3,8% en octubre.',u:'https://fortune.com/2026/12/11/bill-ackman-fed-decision-rate-recession-trump-markets/'},
+{c:'paises',d:'10 de diciembre',f:'IOL',t:'Argentina: dólar oficial a $1.655 y riesgo país cerca de los 930 puntos',s:'En el Banco Nación el dólar oficial cerró a $1.655 para la venta y el mayorista a $1.628. El Merval subió 1,37% y cerró en 84.849 puntos.',u:'https://www.invertironline.com/posts/reportes/rdm-noticiasdemercado-11-12-2026'},
+{c:'paises',d:'10 de diciembre',f:'Perfil',t:'El FMI revisaría el acuerdo con Argentina la semana próxima',s:'El Fondo espera que su directorio trate la tercera revisión del programa. Si la aprueba, se habilitaría un desembolso de US$900 millones.',u:'https://www.perfil.com/noticias/amp/economia/el-riesgo-pais-volvio-a-saltar-al-cierre-de-la-jornada-aunque-el-dolar-cerro-con-leves-subas-a5dcU5s4fbtf.phtml'},
+{c:'paises',d:'1 de diciembre',f:'El Cronista',t:'Noviembre fue duro para los activos argentinos',s:'El riesgo país llegó a 1.131 puntos y el Merval cayó cerca de 15% en dólares durante el mes. Para diciembre, el mercado mira el pago de enero, el financiamiento de 2027 y la evolución del dólar.',u:'https://www.cronista.com/finanzas-mercados/tras-el-fuerte-castigo-el-mercado-traza-tres-escenarios-para-el-riesgo-pais-revancha-para-dolar-bonos-y-acciones/'}
+];
+function renderN(cat){
+  var h='';
+  NW.filter(function(x){return cat==='todas'||x.c===cat}).forEach(function(x){
+    h+='<article class="nw"><span class="meta">'+x.d+'. Fuente: '+x.f+'.</span><h3>'+x.t+'</h3><p>'+x.s+'</p><a href="'+x.u+'" target="_blank" rel="noopener">Leer la nota</a></article>'});
+  $('#n-list').innerHTML=h;
+  document.querySelectorAll('#n-seg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.n===cat)});
+}
+document.querySelectorAll('#n-seg button').forEach(function(b){b.onclick=function(){renderN(b.dataset.n)}});
+renderN('todas');
+
+/* Traders */
+var T=[];
+try{T=JSON.parse(localStorage.getItem('cc-trades')||'[]')}catch(e){T=[]}
+function saveT(){try{localStorage.setItem('cc-trades',JSON.stringify(T))}catch(e){}}
+function sg(x){return x>0?'+':''}
+function dur(ms){if(ms==null)return '—';var mi=Math.round(ms/60000);if(mi<60)return mi+' min';var h=Math.floor(mi/60);if(h<48)return h+' h '+(mi%60)+' min';return Math.floor(h/24)+' d '+(h%24)+' h'}
+function tcalc(x){var pl=(x.s==='L'?x.x-x.e:x.e-x.x)*x.q-(x.f||0),ms=new Date(x.b)-new Date(x.a);return {pl:pl,pct:x.e*x.q?pl/(x.e*x.q)*100:0,ms:ms>=0?ms:null}}
+function cell(l,val,c,sub){return '<div><span class="small">'+l+'</span><b class="'+c+'">'+val+'</b><span class="small">'+sub+'</span></div>'}
+function filt(){var d1=$('#t-d1').value,d2=$('#t-d2').value;return T.filter(function(x){var d=(x.b||'').slice(0,10);return (!d1||d>=d1)&&(!d2||d<=d2)}).sort(function(a,b){return a.b<b.b?-1:a.b>b.b?1:0})}
+function curva(rows){
+  var el=$('#t-curva');if(rows.length<2){el.innerHTML='';return}
+  var c=0,pk=0,dd=0,pts=[0];rows.forEach(function(p){c+=p[1].pl;pts.push(c);if(c>pk)pk=c;if(pk-c>dd)dd=pk-c});
+  var mn=Math.min.apply(null,pts),mx=Math.max.apply(null,pts);if(mn>0)mn=0;if(mx<0)mx=0;if(mx===mn)mx=mn+1;
+  var W=600,H=150,P=8,X=function(i){return P+i*(W-2*P)/(pts.length-1)},Y=function(q){return H-P-(q-mn)/(mx-mn)*(H-2*P)};
+  var d=pts.map(function(q,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(q).toFixed(1)}).join(' ');
+  var col=c>=0?'var(--gain)':'var(--loss)';
+  el.innerHTML='<h3>Curva de resultados acumulados</h3><svg viewBox="0 0 600 150" style="width:100%;height:auto;max-height:200px" role="img" aria-label="Resultado acumulado operación por operación"><line x1="8" x2="592" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" style="stroke:var(--line)" stroke-dasharray="4 4"/><path d="'+d+'" style="fill:none;stroke:'+col+'" stroke-width="2.5" stroke-linejoin="round"/></svg><p class="small">Mayor caída desde un máximo: <b class="loss">'+m(dd)+'</b>. Las operaciones se ordenan por fecha de salida.</p>';
+}
+function renderT(){
+  var F=filt(),n=F.length,net=0,w=0,gw=0,gl=0,tot=0,cnt=0,by={},rows=[];
+  F.forEach(function(x){var r=tcalc(x);net+=r.pl;if(r.pl>0){w++;gw+=r.pl}else gl+=r.pl;if(r.ms!=null){tot+=r.ms;cnt++}var k=x.t.toUpperCase(),b=by[k]||(by[k]={n:0,w:0,pl:0});b.n++;b.pl+=r.pl;if(r.pl>0)b.w++;rows.push([x,r])});
+  var loss=n-w,hrs=tot/3600000;curva(rows);
+  $('#t-stats').innerHTML=cell('Resultado neto',sg(net)+m(net),cl(net),n+(n===1?' operación':' operaciones'))
+    +cell('Tasa de acierto',n?nf.format(w/n*100)+' %':'—','',w+' ganadas, '+loss+' perdidas')
+    +cell('Factor de ganancia',gl<0?nf.format(gw/-gl):(gw>0?'sin pérdidas':'—'),'','ganancias ÷ pérdidas')
+    +cell('Ganancia media',w?m(gw/w):'—','gain','pérdida media: '+(loss?m(gl/loss):'—'))
+    +cell('Duración media',cnt?dur(tot/cnt):'—','','por operación')
+    +cell('Resultado por hora en posición',hrs>0?sg(net/hrs)+m(net/hrs):'—',hrs>0?cl(net):'','tiempo total: '+dur(tot));
+  if(!n){$('#t-tabla').innerHTML='<div class="empty"><p>'+(T.length?'No hay operaciones en esas fechas.':'Todavía no registraste operaciones.')+'</p></div>';$('#t-act').innerHTML='';return}
+  var h='<div class="scroll"><table><thead><tr><th>Activo</th><th>Dirección</th><th>Entrada</th><th>Salida</th><th>Duración</th><th>Resultado</th><th>Rendimiento</th><th>Notas</th><th></th></tr></thead><tbody>';
+  rows.slice().reverse().forEach(function(p){var x=p[0],r=p[1];
+    h+='<tr><td>'+esc(x.t)+'</td><td>'+(x.s==='L'?'Compra':'Venta')+'</td><td>'+m(x.e)+'</td><td>'+m(x.x)+'</td><td>'+dur(r.ms)+'</td><td class="'+cl(r.pl)+'">'+sg(r.pl)+m(r.pl)+'</td><td class="'+cl(r.pl)+'">'+pc(r.pct)+'</td><td style="white-space:normal;min-width:140px;text-align:left">'+esc(x.n||'')+'</td><td><button class="x" data-tdel="'+x.id+'" aria-label="Quitar operación">×</button></td></tr>'});
+  $('#t-tabla').innerHTML=h+'</tbody></table></div>';
+  var ks=Object.keys(by).sort(function(a,b){return by[b].pl-by[a].pl});
+  var a='<h3>Resultado por activo</h3><div class="scroll"><table style="min-width:420px"><thead><tr><th>Activo</th><th>Operaciones</th><th>Acierto</th><th>Resultado</th></tr></thead><tbody>';
+  ks.forEach(function(k){var b=by[k];a+='<tr><td>'+esc(k)+'</td><td>'+b.n+'</td><td>'+nf.format(b.w/b.n*100)+' %</td><td class="'+cl(b.pl)+'">'+sg(b.pl)+m(b.pl)+'</td></tr>'});
+  $('#t-act').innerHTML=a+'</tbody></table></div>';
+}
+$('#t-tabla').addEventListener('click',function(e){var id=e.target.dataset&&e.target.dataset.tdel;if(!id)return;T=T.filter(function(x){return String(x.id)!==id});saveT();renderT()});
+$('#f-tr').addEventListener('submit',function(e){e.preventDefault();var f=v('t-f');T.push({id:Date.now(),t:$('#t-t').value.trim(),s:$('#t-s').value,q:v('t-q'),e:v('t-e'),x:v('t-x'),a:$('#t-a').value,b:$('#t-b').value,f:isNaN(f)?0:f,n:$('#t-n').value.trim()});saveT();this.reset();renderT()});
+function rk(){
+  var c=v('rk-c'),p=v('rk-p'),e=v('rk-e'),s=v('rk-s'),o=v('rk-o'),el=$('#o-rk');
+  if([c,p,e,s].some(isNaN)||c<=0||p<=0||e<=0||e===s){el.innerHTML=bad();return}
+  var risk=c*p/100,u=Math.abs(e-s),q=risk/u,long=e>s;
+  var h='<p class="small">Tamaño de la posición ('+(long?'compra':'venta')+')</p><p class="big">'+nf.format(q)+' unidades</p><dl>'+row('Monto en riesgo',m(risk),'loss')+row('Valor de la posición',m(q*e))+row('Posición sobre tu capital',nf.format(q*e/c*100)+' %')+'</dl>';
+  if(!isNaN(o)&&o>0){
+    if((long&&o<=e)||(!long&&o>=e)){h+='<p class="small" style="margin-top:10px">El objetivo está del lado contrario al stop: revisá los precios.</p>'}
+    else{var rr=Math.abs(o-e)/u;h+='<dl style="margin-top:14px">'+row('Ganancia potencial',m(q*Math.abs(o-e)),'gain')+row('Relación beneficio/riesgo','1 : '+nf.format(rr))+row('Acierto mínimo para no perder',nf.format(100/(1+rr))+' %')+'</dl>'}
+  }
+  el.innerHTML=h;
+}
+document.querySelectorAll('#c-rk input').forEach(function(i){i.addEventListener('input',rk)});
+['#t-d1','#t-d2'].forEach(function(s){$(s).addEventListener('change',renderT)});
+$('#t-clr').onclick=function(){$('#t-d1').value='';$('#t-d2').value='';renderT()};
+rk();renderT();
+
+/* Calculadoras */
+var calcs={
+ci:function(){
+  var cap=v("ci-cap"),ap=v("ci-ap"),t=v("ci-tasa"),a=Math.min(60,Math.floor(v("ci-anios")));
+  if([cap,ap,t,a].some(isNaN)||a<1)return bad();
+  var r=Math.pow(1+t/100,1/12)-1,b=cap,ys=[];
+  for(var i=1;i<=a*12;i++){b=b*(1+r)+ap;if(i%12===0)ys.push({b:b,ap:cap+ap*i})}
+  var fin=b,aport=cap+ap*a*12,int=fin-aport,max=Math.max(fin,1),bars="";
+  ys.forEach(function(y){var A=Math.max(0,Math.min(y.ap,y.b));bars+='<div class="bar"><i class="g" style="height:'+((y.b-A)/max*100)+'%"></i><i class="a" style="height:'+(A/max*100)+'%"></i></div>'});
+  return '<p class="small">Capital final</p><p class="big">'+m(fin)+'</p><dl>'+row("Total aportado",m(aport))+row("Intereses ganados",m(int),"gain")+row("Los intereses son",nf.format(fin?int/fin*100:0)+" % del total")+'</dl><div class="bars" role="img" aria-label="Evolución año a año">'+bars+'</div><div class="key"><span>Aportes</span><span class="g">Intereses</span></div><p class="small" style="margin-top:10px">La tasa anual se aplica de forma equivalente mes a mes y el aporte se suma a fin de cada mes.</p>';
+},
+in:function(){
+  var M=v("in-monto"),i=v("in-infl"),n=v("in-anios"),t=v("in-tasa");
+  if([M,i,n].some(isNaN)||n<0)return bad();
+  var f=Math.pow(1+i/100,n),h='<p class="small">Poder de compra de tu monto dentro de '+nf.format(n)+' años</p><p class="big">'+m(M/f)+'</p><dl>'+row("Pierde valor",pc(-(1-1/f)*100),"loss")+row("Lo que hoy cuesta "+m(M)+" costará",m(M*f))+row("Precios suben en total",pc((f-1)*100))+'</dl>';
+  if(!isNaN(t)){var re=((1+t/100)/(1+i/100)-1)*100,fin=M*Math.pow(1+t/100,n);h+='<dl style="margin-top:14px">'+row("Rendimiento real anual",pc(re),cl(re))+row("Tu monto invertido llega a",m(fin))+row("En poder de compra de hoy",m(fin/f),cl(fin/f-M))+'</dl>'}
+  return h;
+},
+re:function(){
+  var a=v("re-i"),b=v("re-f"),y=v("re-a");
+  if(isNaN(a)||isNaN(b)||a<=0)return bad();
+  var g=b-a,p=(b/a-1)*100,h='<p class="small">Rendimiento total</p><p class="big '+cl(p)+'">'+pc(p)+'</p><dl>'+row("Ganancia o pérdida",(g>0?"+":"")+m(g),cl(g));
+  if(!isNaN(y)&&y>0&&b>0){var an=(Math.pow(b/a,1/y)-1)*100;h+=row("Rendimiento anualizado",pc(an),cl(an))}
+  return h+'</dl>';
+},
+pr:function(){
+  var M=v("pr-m"),t=v("pr-t"),n=Math.floor(v("pr-n"));
+  if([M,t,n].some(isNaN)||n<1||M<=0)return bad();
+  var r=t/100/12,c=r?M*r/(1-Math.pow(1+r,-n)):M/n,tot=c*n;
+  return '<p class="small">Cuota mensual</p><p class="big">'+m(c)+'</p><dl>'+row("Total a devolver",m(tot))+row("Intereses totales",m(tot-M),"loss")+row("Costo sobre el monto",pc((tot/M-1)*100))+row("Interés de la primera cuota",m(M*r))+'</dl><p class="small" style="margin-top:10px">Sistema francés (cuota fija). No incluye seguros, comisiones ni impuestos.</p>';
+}};
+function run(k){$("#o-"+k).innerHTML=calcs[k]()}
+Object.keys(calcs).forEach(function(k){
+  document.querySelectorAll("#c-"+k+" input").forEach(function(i){i.addEventListener("input",function(){run(k)})});
+  run(k);
+});
+function pick(k){
+  Object.keys(calcs).forEach(function(x){$("#c-"+x).hidden=x!==k});
+  document.querySelectorAll(".seg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.calc===k)});
+}
+document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){pick(b.dataset.calc)}});
+pick("ci");renderP();show(location.hash.slice(1));
+</script>
+</body>
+</html>
